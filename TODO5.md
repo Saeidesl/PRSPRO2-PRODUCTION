@@ -1,7 +1,9 @@
 ## 🎯 Current Objective
-افزودن Modal «ثبت اطلاعات» از طریق دکمه موجود «مشاهده» روی کارت‌های پروژه در بخش رویدادها؛ مسیر «ثبت رویداد» کاملاً دست‌نخورده برای مدیریت اطلاعات طراحی، الگو‌سازی و نمونه‌دوزی؛ اطلاعات هر پروژه در رکورد مستقل و قابل بازیابی/ویرایش ذخیره شود. در این مرحله فقط Discovery انجام شده و هیچ کد اجرایی تغییر نکرده است.
+افزودن مسیر مستقل «ثبت اطلاعات» با دکمه جدید روی کارت پروژه در صفحه رویدادها؛ دکمه «مشاهده» فعلی و مسیر «ثبت رویداد» کاملاً دست‌نخورده بمانند. ثبت و ویرایش اطلاعات طراحی، الگو‌سازی و نمونه‌دوزی با استفاده از سیستم اطلاعات پروژه موجود، بدون دیتابیس موازی.
 
 ## 🗺️ Technical Spec & Architecture Map (DO NOT DELETE)
+- تصمیم قطعی UI: دکمه جدید «ثبت اطلاعات» به کارت اضافه شود؛ دکمه «مشاهده» فعلی (navigate به `print-output/:projectId`) تغییر نکند. مسیر ثبت رویداد نیز خارج از scope است.
+- تصمیم ذخیره‌سازی: از `28_InformationTypes`, `29_InformationTypeColumns`, `30_ProjectInformation`, `31_ProjectInformationHistory` و API موجود استفاده شود؛ شیت یا API CRUD موازی ایجاد نشود. ایجاد/configuration نوع اطلاعات باید tenant-scoped و با مجوز مناسب باشد.
 - مخزن عملیاتی Frontend: `Saeidesl/PRSPRO2-PRODUCTION`؛ مبنا `main`؛ شاخه فاز: `feat/project-information-register-20261128`.
 - مخزن عملیاتی Backend: `Saeidesl/PRSPRO2BACKEND-PRODUCTION`؛ مبنا `main`؛ در Discovery فقط بررسی شد. TODO5 بک‌اند `Ready for the next feature` است.
 - صفحه رویداد: `pages/events.html`؛ مسیر انتخاب پروژه و ورود فعلی در `js/modules/events.js`. مسیر فعلی مرتبط با پروژه از کارت/entry انتخاب پروژه به فرم ثبت رویداد متصل است و باید با بررسی دقیق handlerها و modalها جایگزین شود، نه به‌صورت مسیر موازی.
@@ -17,6 +19,7 @@
 ## 📋 Macro-Task Queue & Implementation Log
 - [x] Task 1 — Discovery & Planning: مرور TODO5/ARCHITECTURE، baseline مخازن و branch، صفحه ورود به ثبت رویداد، ساختار API و ذخیره‌سازی؛ تعریف نقشه و task queue.
   - *Log:* Frontend `main` آخرین commit مشاهده‌شده `70aeb8252edc458cba4612e6a8ed6a971d9ed710`؛ branch فاز `feat/project-information-register-20261128` از `main` ساخته شد. Backend `main` آخرین commit قابل مشاهده در نتایج commit `98917163a1681f8878f37f9e8b7f49a8ed0b191e` و TODO5 برابر «Ready for the next feature» بود. `pages/events.html` مسیرهای «ثبت از طریق پروژه»، «کارهای من» و «ثبت مستقل» را دارد؛ `js/modules/events.js` ماژول مرکزی entry، فرم، بارگذاری پروژه و رویداد، cache و modal را مدیریت می‌کند. Backend `EventService.js` منطق رویداد، tenant/project access و workflow را دارد؛ `Router.js` و `DatabaseSetup.js` باید در Task 2 به‌طور کامل برای مسیر sheet/repository/permissions بررسی شوند. هیچ کد اجرایی، API یا داده عملیاتی تغییر نکرده است.
-- [ ] Task 2 — Data Model, Backend API & Save/Load Contract (IN PROGRESS): بررسی دقیق repository/DB setup، ایجاد Sheet اختصاصی و CRUD ایمن tenant/project-scoped برای اطلاعات فرم، کنترل یکتایی ProjectID، payload/validation و تست runtime.
-- [ ] Task 3 — Frontend «ثبت اطلاعات»: تغییر label دکمه کارت «مشاهده» به «ثبت اطلاعات» و Modal واکنش‌گرا، populate/edit/save؛ بدون تغییر مسیر ثبت رویداد.
-- [ ] Task 4 — Integration, Regression & Operational Acceptance: تست یکپارچه، permissions/tenant، duplicate/update، سازگاری سایزبندی، responsive، cache invalidation، CI و راهنمای تست کاربر؛ توقف برای تأیید Product Owner.
+- [ ] Task 2 — Data Model, Backend API & Save/Load Contract (IN PROGRESS): تکمیل ردیابی معماری سیستم اطلاعات موجود و تعیین روش امن ایجاد/configuration نوع اطلاعات؛ reuse API و repository موجود، بدون ایجاد Sheet جدید.
+- [ ] Task 3 — Frontend مسیر مستقل و دکمه جدید: افزودن route/page و action جدید روی کارت پروژه؛ دکمه «مشاهده» و ثبت رویداد تغییر نکنند.
+- [ ] Task 4 — Integration, Regression & Operational Acceptance: تست مجوز، load/save/edit، tenant isolation، responsive و CI؛ توقف برای تست PO.
+
