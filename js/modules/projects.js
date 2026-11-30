@@ -2978,12 +2978,6 @@ ${isEditMode ? `            <div class="filter-group form-group project-form-fie
     const detail = event && event.detail || {};
     const projectId = detail.projectId;
     if (!projectId) return;
-    if (detail.action === 'material-specs') {
-      const planner = window.PMS && window.PMS.MaterialPlanning;
-      if (planner && typeof planner.open === 'function') planner.open(projectId);
-      else alert('فرم مصرف ملزومات هنوز آماده نیست. صفحه را دوباره بارگذاری کنید.');
-      return;
-    }
     if (detail.action === 'print') {
       if (window.PMS.Projects && typeof window.PMS.Projects.printProject === 'function') {
         window.PMS.Projects.printProject(projectId);
