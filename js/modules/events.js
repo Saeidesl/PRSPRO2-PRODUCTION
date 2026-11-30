@@ -350,6 +350,14 @@
           return;
         }
 
+        const informationAction = target.closest('.event-queue-information-button');
+        if (informationAction) {
+          event.preventDefault();
+          const projectId = String(informationAction.dataset.projectId || '').trim();
+          if (projectId && PMS.Router && typeof PMS.Router.go === 'function') PMS.Router.go('project-information-register/' + encodeURIComponent(projectId));
+          return;
+        }
+
         const queueViewAction = target.closest('.event-queue-view-button');
         if (queueViewAction) {
           event.preventDefault();
@@ -1211,7 +1219,8 @@
           ? '<button type="button" class="btn btn-secondary event-queue-gallery-button" data-project-id="' + Events.escape(id) + '" aria-label="گالری تصاویر پروژه ' + Events.escape(code) + '"><span aria-hidden="true">▧</span><span>گالری تصاویر <b data-project-gallery-count="' + Events.escape(id) + '">' + Events.escape(galleryCount) + '</b></span></button>'
           : '';
         const viewAction = '<button type="button" class="btn btn-secondary event-queue-view-button" data-project-id="' + Events.escape(id) + '"><span aria-hidden="true">◉</span><span>مشاهده</span></button>';
-        const actions = [primaryAction, historyAction, galleryAction, viewAction].filter(Boolean).join('');
+        const infoAction = '<button type="button" class="btn btn-secondary event-queue-information-button" data-project-id="' + Events.escape(id) + '"><span aria-hidden="true">▤</span><span>ثبت اطلاعات</span></button>';
+        const actions = [primaryAction, historyAction, galleryAction, viewAction, infoAction].filter(Boolean).join('');
         return '<article class="event-queue-project event-project-card-unified queue-' + queueKey + '" data-queue="' + queueKey + '" data-event-project-card="' + Events.escape(id) + '">' +
           '<div class="event-queue-project-main"><div class="event-queue-project-media" data-event-project-media="' + Events.escape(id) + '" data-image-state="loading">' +
           '<img data-event-project-thumbnail alt="تصویر پروفایل پروژه" role="button" tabindex="0" aria-label="نمایش بزرگ تصویر پروژه" hidden><span class="event-queue-project-image-placeholder">در حال بارگذاری تصویر</span></div>' +
