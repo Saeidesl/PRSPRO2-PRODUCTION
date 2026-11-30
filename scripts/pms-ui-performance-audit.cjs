@@ -12,7 +12,7 @@ const password = process.env.PMS_TEST_PASSWORD || '';
 const stagingApiBaseURL = String(process.env.PMS_STAGING_API_BASE_URL || '').trim();
 const stagingApiConfigured = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec\/?$/.test(stagingApiBaseURL);
 const requestedAuditScope = String(process.env.PMS_AUDIT_SCOPE || 'all').trim().toLowerCase();
-const auditScope = ['procurement', 'events'].includes(requestedAuditScope) ? requestedAuditScope : 'all';
+const auditScope = requestedAuditScope === 'events' ? 'events' : 'all';
 const diagnosticsEnabled = process.env.PMS_PERFORMANCE_DIAGNOSTICS === '1';
 
 function withQueryParam(rawUrl, key, value) {
@@ -22,13 +22,13 @@ function withQueryParam(rawUrl, key, value) {
 }
 const routes = [
   'login', 'dashboard', 'projects', 'project-detail', 'print-design', 'print-output', 'events', 'workflows',
-  'project-statuses', 'event-types', 'information-types', 'procurement', 'attachments', 'reports',
+  'project-statuses', 'event-types', 'information-types', 'attachments', 'reports',
   'users', 'departments', 'roles', 'permissions', 'audit', 'settings', 'admin'
 ];
 const dangerousAction = /ثبت|ذخیره|حذف|پاک.?کردن|ارسال|تحویل|تأیید|تایید|ایجاد|افزودن|ویرایش|آپلود|بارگذاری فایل|خروج|ورود|لغو سفارش|اعمال تغییر|انتشار|دریافت فایل|دانلود/i;
 const results = {
   schemaVersion: 1,
-  suite: auditScope === 'procurement' ? 'PMS Procurement Performance Audit' : (auditScope === 'events' ? 'PMS Event Form Performance Audit' : 'PMS Comprehensive UI and Performance Audit'),
+  suite: auditScope === 'events' ? 'PMS Event Form Performance Audit' : 'PMS Comprehensive UI and Performance Audit',
   scope: auditScope,
   generatedAt: new Date().toISOString(),
   baseURL,
@@ -62,7 +62,6 @@ const formOpenersByRoute = {
   'project-statuses': ['project-status-create'],
   'event-types': ['event-type-create-button'],
   'information-types': ['information-type-create'],
-  procurement: ['procurement-create-project-order', 'procurement-create-general-order', 'procurement-create-receipt'],
   // The attachment upload button opens a form only; the audit inventories it without submitting.
   attachments: ['attachment-upload-button'],
   users: ['user-create-button'],
@@ -218,7 +217,7 @@ async function main() {
     results.coverageGaps.push(note);
   }
 
-  const routeList = authenticated ? (auditScope === 'procurement' ? ['procurement'] : (auditScope === 'events' ? ['events'] : routes.filter(route => route !== 'login'))) : ['login'];
+  const routeList = authenticated ? (auditScope === 'events' ? ['events'] : routes.filter(route => route !== 'login')) : ['login'];
   for (const route of routeList) {
     const start = Date.now();
     // Load each route in a fresh document so dialogs from previous routes cannot leak.
@@ -239,43 +238,6 @@ async function main() {
     const routeReadyMs = Date.now() - start;
     try { await page.waitForLoadState('networkidle', { timeout: 2500 }); } catch (_) {}
     await page.waitForTimeout(150);
-
-    if (diagnosticsEnabled && route === 'procurement') {
-      try {
-        const benchmarkButton = page.getByRole('button', { name: /سنجش.*مسیر تأمین/ }).first();
-        await benchmarkButton.waitFor({ state: 'visible', timeout: 5000 });
-        await benchmarkButton.click();
-        await page.waitForFunction(() => {
-          return Array.from(document.querySelectorAll('#pms-performance-diagnostics button')).some(button =>
-            String(button.textContent || '').indexOf('سنجش دوباره') !== -1
-          );
-        }, null, { timeout: 60000 });
-        const tableRows = await page.locator('#pms-performance-diagnostics-table tr').evaluateAll(rows =>
-          rows.map(row => Array.from(row.cells).map(cell => String(cell.textContent || '').trim()))
-        );
-        const seenEndpoints = new Set();
-        const benchmarkEndpoints = (tableRows.slice(1) || []).map(row => ({
-          endpoint: row[0] || '',
-          browserMs: row[1] || '',
-          backendMs: row[2] || '',
-          details: row[3] || ''
-        })).filter(row => {
-          if (row.endpoint.indexOf('/procurement/') !== 0 || seenEndpoints.has(row.endpoint)) return false;
-          seenEndpoints.add(row.endpoint);
-          return true;
-        });
-        results.procurementDiagnostics = {
-          measuredAt: new Date().toISOString(),
-          headers: tableRows[0] || [],
-          endpoints: benchmarkEndpoints
-        };
-        if (results.procurementDiagnostics.endpoints.length < 5) {
-          results.coverageGaps.push('Procurement diagnostics ran but fewer than five endpoint rows were captured.');
-        }
-      } catch (diagnosticError) {
-        results.coverageGaps.push('Procurement diagnostic benchmark did not complete: ' + String(diagnosticError.message || diagnosticError).slice(0, 300));
-      }
-    }
 
     const snapshot = await page.evaluate(({ routeName, startUrl }) => {
       const root = document.querySelector('#page-content') || document.querySelector('.login-page') || document.body;
@@ -544,29 +506,6 @@ const visible = el => {
   const allButtons = results.routes.reduce((n, route) => n + route.buttons.length, 0);
   const allInputs = results.routes.reduce((n, route) => n + route.visibleControlCount, 0);
   const failedRoutes = results.routes.filter(route => route.status === 'error' || route.status === 'not-confirmed').length;
-  const procurementApiRequests = results.network.filter(item => /^\/api\/procurement(?:\/|$)/.test(item.path));
-  const procurementEndpointMap = new Map();
-  for (const request of procurementApiRequests) {
-    const key = request.method + ' ' + request.path;
-    const entry = procurementEndpointMap.get(key) || { endpoint: key, requests: 0, durationsMs: [], failedRequests: 0 };
-    entry.requests += 1;
-    if (typeof request.durationMs === 'number') entry.durationsMs.push(request.durationMs);
-    if (request.status === 'failed' || (typeof request.status === 'number' && request.status >= 400)) entry.failedRequests += 1;
-    procurementEndpointMap.set(key, entry);
-  }
-  const procurementEndpointTimings = [...procurementEndpointMap.values()].map(entry => {
-    const sorted = entry.durationsMs.slice().sort((a, b) => a - b);
-    const percentile = p => sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)] : null;
-    return { endpoint: entry.endpoint, requests: entry.requests, failedRequests: entry.failedRequests,
-      averageMs: sorted.length ? Math.round(sorted.reduce((sum, value) => sum + value, 0) / sorted.length) : null,
-      medianMs: percentile(0.5), p95Ms: percentile(0.95), maxMs: sorted.length ? sorted[sorted.length - 1] : null };
-  });
-  results.procurementPerformance = {
-    measuredRequests: procurementApiRequests.length,
-    failedRequests: procurementApiRequests.filter(item => item.status === 'failed' || (typeof item.status === 'number' && item.status >= 400)).length,
-    endpoints: procurementEndpointTimings,
-    note: diagnosticsEnabled ? 'Browser and admin-only backend repository timings are captured in procurementDiagnostics.' : 'Browser-observed network timings only; enable PMS_PERFORMANCE_DIAGNOSTICS for backend repository timings.'
-  };
   results.summary = {
     requestedRoutes: routeList.length,
     loadedRoutes: results.routes.filter(route => route.status === 'loaded').length,
@@ -579,9 +518,6 @@ const visible = el => {
     visibleButtonsInventoried: allButtons,
     visibleInputsAndControlsInventoried: allInputs,
     networkRequestsMeasured: results.network.length,
-    procurementApiRequestsMeasured: procurementApiRequests.length,
-    procurementApiFailedRequests: results.procurementPerformance.failedRequests,
-    procurementDiagnosticEndpointsMeasured: results.procurementDiagnostics ? results.procurementDiagnostics.endpoints.length : 0,
     failedNetworkRequests: results.network.filter(item => item.status === 'failed' || (typeof item.status === 'number' && item.status >= 400)).length,
     consoleErrors: results.consoleErrors.length,
     pageErrors: results.pageErrors.length,
@@ -644,34 +580,6 @@ function renderMarkdown(report) {
       ...((report.eventFormDiagnostics && report.eventFormDiagnostics.diagnosticEndpoints || []).length
         ? report.eventFormDiagnostics.diagnosticEndpoints.map(item => '| ' + item.endpoint + ' | ' + item.browserMs + ' | ' + item.backendMs + ' | ' + item.details.replace(/\\|/g, '/') + ' |')
         : ['| No admin-only endpoint diagnostics captured | n/a | n/a | n/a |']),
-      ''
-    ] : []),
-    ...(report.scope === 'procurement' ? [
-      '## Procurement API timings',
-      '',
-      '- Requests measured: ' + report.procurementPerformance.measuredRequests,
-      '- Failed requests: ' + report.procurementPerformance.failedRequests,
-      '- Timings below are observed by the browser and include network/backend response time.',
-      '- Backend repository and Google Sheets timings are recorded separately in `PMS_PerformanceDiagnostics`.',
-      '',
-      '| Endpoint | Requests | Failed | Average ms | Median ms | P95 ms | Max ms |',
-      '|---|---:|---:|---:|---:|---:|---:|',
-      ...(report.procurementPerformance.endpoints.length
-        ? report.procurementPerformance.endpoints.map(item => '| ' + item.endpoint + ' | ' + item.requests + ' | ' + item.failedRequests + ' | ' + (item.averageMs ?? 'n/a') + ' | ' + (item.medianMs ?? 'n/a') + ' | ' + (item.p95Ms ?? 'n/a') + ' | ' + (item.maxMs ?? 'n/a') + ' |')
-        : ['| No procurement API requests captured | 0 | 0 | n/a | n/a | n/a | n/a |']),
-      ''
-    ] : []),
-    ...(report.procurementDiagnostics ? [
-      '## Procurement backend diagnostics',
-      '',
-      '- Measured at: ' + report.procurementDiagnostics.measuredAt,
-      '- Captured endpoints: ' + report.procurementDiagnostics.endpoints.length,
-      '',
-      '| Endpoint | Browser | Backend | Repository / sheet details |',
-      '|---|---:|---:|---|',
-      ...(report.procurementDiagnostics.endpoints.length
-        ? report.procurementDiagnostics.endpoints.map(item => '| ' + item.endpoint + ' | ' + item.browserMs + ' | ' + item.backendMs + ' | ' + item.details.replace(/\\|/g, '/') + ' |')
-        : ['| No endpoint diagnostics captured | n/a | n/a | n/a |']),
       ''
     ] : []),
     '## Coverage gaps',
