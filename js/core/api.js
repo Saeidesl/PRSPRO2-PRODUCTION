@@ -49,11 +49,6 @@
         benchmark.disabled = true;
         benchmark.textContent = 'در حال سنجش مسیرهای تأمین...';
         const paths = [
-          '/procurement/workspace',
-          '/procurement/dashboard',
-          '/procurement/needs',
-          '/procurement/orders',
-          '/procurement/reports'
         ];
         for (const path of paths) {
           try {
