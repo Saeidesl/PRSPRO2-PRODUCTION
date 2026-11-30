@@ -326,9 +326,6 @@
         html += '<button type="button" class="btn btn-sm btn-secondary event-type-forms" data-id="' +
           escapeAttribute(id) + '" data-name="' + escapeAttribute(name) +
           '">فرم‌های متصل</button> ';
-        html += '<button type="button" class="btn btn-sm btn-secondary event-type-procurement" data-id="' +
-          escapeAttribute(id) + '" data-name="' + escapeAttribute(name) +
-          '">تنظیمات تأمین</button>';
       } else {
         html += '<span class="et-muted">فقط مشاهده</span>';
       }
@@ -353,11 +350,6 @@
       });
     });
 
-    container.querySelectorAll('.event-type-procurement').forEach(function (button) {
-      button.addEventListener('click', function () {
-        openProcurementSettings(button.dataset.id, button.dataset.name);
-      });
-    });
   }
 
   async function loadConfigurationLists() {
@@ -1193,89 +1185,6 @@
     }
     try { await refresh(); }
     catch(error) { modal.body.innerHTML = '<div class="alert alert-danger">' + escapeHtml(error.message || 'دریافت فرم‌های متصل ناموفق بود.') + '</div>'; }
-  }
-
-  async function openProcurementSettings(eventTypeId, eventTypeName) {
-    const modal = createModal('تنظیمات تأمین: ' + (eventTypeName || ''), 'event-type-procurement-modal');
-    modal.body.innerHTML = '<div class="table-empty">در حال دریافت تنظیمات...</div>';
-
-    function unwrap(value) {
-      return value && value.data !== undefined ? value.data : value;
-    }
-
-    try {
-      const results = await Promise.all([
-        PMS.Api.get('/event-types/' + encodeURIComponent(eventTypeId) + '/procurement'),
-        PMS.Api.get('/information-types')
-      ]);
-      const settings = unwrap(results[0]) || {};
-      const allTypes = normalizeList(unwrap(results[1]), 'informationTypes');
-      const numericTypes = allTypes.filter(function (type) {
-        return isActive(type) &&
-          String(type.DataType || '').toLowerCase() === 'number' &&
-          String(type.Cardinality || 'SINGLE').toUpperCase() === 'SINGLE';
-      });
-      const selectedTypeId = String(settings.ConfirmedQuantityInformationTypeID || '');
-      const action = String(settings.Action || 'NONE').toUpperCase();
-
-      modal.body.innerHTML =
-        '<p class="form-help">برای محاسبه نیاز قطعی ملزومات، تعداد تأییدشده از اطلاعات مرکزی پروژه و فرم متصل به همین رویداد خوانده می‌شود. ثبت سفارش خرید و رسید از مسیر مستقل تأمین انجام می‌شود.</p>' +
-        '<form id="event-type-procurement-form">' +
-        '<label class="form-group"><span>عملیات تأمین</span><select class="form-control" name="Action">' +
-        '<option value="NONE">بدون عملیات تأمین</option>' +
-        '<option value="RECALCULATE_CONFIRMED_NEEDS">محاسبه نیاز قطعی از تعداد تأییدشده</option>' +
-        '</select></label>' +
-        '<label class="form-group" id="confirmed-quantity-type-group"><span>نوع اطلاعات مرکزی تعداد قطعی تأییدشده</span>' +
-        '<select class="form-control" name="ConfirmedQuantityInformationTypeID">' +
-        '<option value="">انتخاب نوع اطلاعات عددی</option>' +
-        numericTypes.map(function (type) {
-          const id = String(getId(type));
-          return '<option value="' + escapeAttribute(id) + '"' +
-            (id === selectedTypeId ? ' selected' : '') + '>' +
-            escapeHtml((type.Name || type.Code || id) + ' (' + (type.Code || id) + ')') +
-            '</option>';
-        }).join('') +
-        '</select><small class="et-muted">این نوع اطلاعات باید در فرم متصل به رویداد قرار گرفته باشد.</small></label>' +
-        (numericTypes.length ? '' : '<p class="alert alert-warning">هیچ نوع اطلاعات مرکزی عددی و تک‌مقداری فعالی برای انتخاب وجود ندارد. ابتدا نوع اطلاعات را در بخش اطلاعات مرکزی تعریف کنید.</p>') +
-        '<div class="modal-actions"><button type="submit" class="btn btn-primary">ذخیره تنظیمات</button></div></form>';
-
-      const form = modal.body.querySelector('#event-type-procurement-form');
-      const actionInput = form.elements.namedItem('Action');
-      const typeInput = form.elements.namedItem('ConfirmedQuantityInformationTypeID');
-      actionInput.value = action === 'RECALCULATE_CONFIRMED_NEEDS' ? action : 'NONE';
-      const typeGroup = form.querySelector('#confirmed-quantity-type-group');
-      function updateVisibility() {
-        typeGroup.hidden = actionInput.value !== 'RECALCULATE_CONFIRMED_NEEDS';
-      }
-      actionInput.addEventListener('change', updateVisibility);
-      updateVisibility();
-
-      form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        const saveButton = form.querySelector('button[type="submit"]');
-        if (saveButton.disabled) return;
-        if (actionInput.value === 'RECALCULATE_CONFIRMED_NEEDS' && !typeInput.value) {
-          showMessage('نوع اطلاعات مرکزی تعداد قطعی تأییدشده را انتخاب کن.');
-          return;
-        }
-        setButtonBusy(saveButton, true, 'در حال ذخیره...');
-        try {
-          await PMS.Api.post('/event-types/' + encodeURIComponent(eventTypeId) + '/procurement', {
-            Action: actionInput.value,
-            ConfirmedQuantityInformationTypeID: actionInput.value === 'RECALCULATE_CONFIRMED_NEEDS' ? typeInput.value : ''
-          });
-          showMessage('تنظیمات تأمین ذخیره شد.');
-          modal.close();
-        } catch (error) {
-          showMessage(error.message || 'ذخیره تنظیمات تأمین ناموفق بود.');
-        } finally {
-          setButtonBusy(saveButton, false);
-        }
-      });
-    } catch (error) {
-      modal.body.innerHTML = '<div class="alert alert-error">' +
-        escapeHtml(error.message || 'دریافت تنظیمات تأمین ناموفق بود.') + '</div>';
-    }
   }
 
   function createModal(title, id) {

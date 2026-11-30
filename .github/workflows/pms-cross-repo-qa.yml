@@ -109,13 +109,4 @@ jobs:
           fi
           echo "Validated $count backend source files and appsscript.json."
 
-      - name: Verify critical production-to-material-planning components exist
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -f frontend/js/modules/events.js
-          test -f frontend/js/modules/material-planning.js
-          test -f backend/EventService.js
-          test -f backend/ProcurementEventIntegrationService.js
-          test -f backend/MaterialPlanningService.js
-          echo "Critical event and material-planning components are present in both repositories."
+

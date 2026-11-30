@@ -165,7 +165,7 @@
       const requestVersion = ++this.projectFormsLoadVersion;
       const activeEvents = (Array.isArray(events) ? events : []).filter(function (event) {
         const status = String(event.Status || '').toUpperCase();
-        return event && (event.ID || event.Id) && !event.IsProcurementTimeline &&
+        return event && (event.ID || event.Id) &&
           status !== 'VOID' && status !== 'CANCELLED' && status !== 'CANCELED';
       });
       this.projectFormsLoading = true;

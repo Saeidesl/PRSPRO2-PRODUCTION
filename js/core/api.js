@@ -49,11 +49,6 @@
         benchmark.disabled = true;
         benchmark.textContent = 'در حال سنجش مسیرهای تأمین...';
         const paths = [
-          '/procurement/workspace',
-          '/procurement/dashboard',
-          '/procurement/needs',
-          '/procurement/orders',
-          '/procurement/reports'
         ];
         for (const path of paths) {
           try {
@@ -297,7 +292,7 @@
       try {
         const params = new URLSearchParams();
         params.set('path', path || '/');
-        const diagnosticPath = /^\/(dashboard|projects(?:\/|$)|project-dashboard\/lookups|workflows(?:\/|$)|events(?:\/|$)|event-types(?:\/|$)|procurement(?:\/|$))/.test(String(path || '/'));
+        const diagnosticPath = /^\/(dashboard|projects(?:\/|$)|project-dashboard\/lookups|workflows(?:\/|$)|events(?:\/|$)|event-types(?:\/|$))/.test(String(path || '/'));
         if (diagnosticsEnabled && diagnosticPath && (actualMethod === 'GET' || actualMethod === 'HEAD')) params.set('_diagnostics', '1');
         if (options.query && typeof options.query === 'object') {
           Object.keys(options.query).forEach((key) => {

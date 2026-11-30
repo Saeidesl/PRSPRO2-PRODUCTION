@@ -2762,7 +2762,6 @@ ${isEditMode ? `            <div class="filter-group form-group project-form-fie
               <button type="button" role="menuitem" data-project-menu-action="profile-image" data-project-id="${this.escape(id)}"><span aria-hidden="true">▧</span><span>عکس پروفایل</span></button>
               <button type="button" role="menuitem" data-project-menu-action="project-files" data-project-id="${this.escape(id)}"><span aria-hidden="true">▤</span><span>فایل‌ها</span></button>
               <span class="project-list-card-menu-separator" role="separator"></span>
-              <button type="button" role="menuitem" data-project-menu-action="material-specs" data-project-id="${this.escape(id)}"><span aria-hidden="true">◫</span><span>مصرف ملزومات</span></button>
               <span class="project-list-card-menu-separator" role="separator"></span>
               <button type="button" role="menuitem" data-project-menu-action="share" data-project-id="${this.escape(id)}"><span aria-hidden="true">↗</span><span>اشتراک‌گذاری</span></button>
               <button type="button" role="menuitem" data-project-menu-action="print" data-project-id="${this.escape(id)}"><span aria-hidden="true">▣</span><span>ذخیره و چاپ</span></button>
@@ -2978,12 +2977,6 @@ ${isEditMode ? `            <div class="filter-group form-group project-form-fie
     const detail = event && event.detail || {};
     const projectId = detail.projectId;
     if (!projectId) return;
-    if (detail.action === 'material-specs') {
-      const planner = window.PMS && window.PMS.MaterialPlanning;
-      if (planner && typeof planner.open === 'function') planner.open(projectId);
-      else alert('فرم مصرف ملزومات هنوز آماده نیست. صفحه را دوباره بارگذاری کنید.');
-      return;
-    }
     if (detail.action === 'print') {
       if (window.PMS.Projects && typeof window.PMS.Projects.printProject === 'function') {
         window.PMS.Projects.printProject(projectId);
