@@ -1706,3 +1706,18 @@
 - Backend: `EventService.js`, `Router.js`; endpoint اتمیک `PUT /events/:id/basic-fields` با `expectedUpdatedAt`، ScriptLock، مجوز و scope، بررسی downstream برای تغییر تاریخ و Audit. Adapter مسیر قدیمی `PUT /events/:id/fields` حفظ شده است. `PUT /events/:id/void` ابطال منطقی با دلیل.
 - Frontend: `js/modules/events.js`; modal و کنترل‌های مجوزدار ویرایش و Void، کنترل concurrency و refresh نمایش رویدادها.
 - هیچ schema یا hard-delete تغییر نکرد؛ مسیرهای سازگار قبلی حفظ شدند.
+
+
+## فاز: لغو قابلیت صفحه مستقل ثبت اطلاعات طراحی و نمونه‌دوزی (2026-11-30)
+
+### تصمیم و وضعیت
+- درخواست Product Owner برای لغو این تغییرات ثبت شد؛ PR #172 در Frontend عملیاتی بسته شد و هرگز merge نشد.
+- شاخه کاری: `feat/project-information-register-20261128`؛ آخرین commit شناخته‌شده: `c231cf93185f16fc00c44e31caf85ef3170f8727`؛ PR: https://github.com/Saeidesl/PRSPRO2-PRODUCTION/pull/172.
+- تغییرات پیشنهادی شامل افزودن دکمه «ثبت اطلاعات» روی کارت پروژه، route/page مستقل و مصرف APIهای ProjectInformation موجود بود. این کد فقط در شاخه PR باقی مانده و در `main` ادغام/منتشر نشده است.
+- هیچ تغییر Backend، schema/Sheet، داده عملیاتی یا deployment انجام نشد؛ نیاز به provision نوع اطلاعات مرکزی نیز اجرا نشد.
+- قابلیت به‌عنوان لغوشده تلقی شود و ادامه/بازگشایی آن نیازمند درخواست جدید Product Owner است.
+- بستن PR، لغو کار را ثبت می‌کند؛ شاخه feature حذف نشده است.
+
+### ثبت و آرشیو
+- PR #172 با وضعیت closed و merged=false تأیید شد. main بدون این قابلیت باقی مانده است.
+- این یادداشت صرفاً ثبت تصمیم لغو است و به‌عنوان پذیرش یا تکمیل پیاده‌سازی محسوب نمی‌شود.
