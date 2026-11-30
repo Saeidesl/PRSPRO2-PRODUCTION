@@ -26,3 +26,8 @@
 - [ ] Task 3 — Frontend مسیر مستقل و دکمه جدید (IN PROGRESS): route/page مستقل و action کارت؛ حفظ مشاهده و ثبت رویداد.
 - [ ] Task 4 — Integration, Regression & Operational Acceptance: تست مجوز، load/save/edit، tenant isolation، responsive و CI؛ توقف برای تست PO.
 
+
+
+### تعریف مرکزی مورد نیاز (پیش از تست)
+- Code: `DESIGN_SAMPLING_INFO`؛ Cardinality: `SINGLE`؛ ۱۴ ستون فعال با Codeهای دقیق: `CODE`, `TITLE`, `DESIGNER`, `PATTERN_MAKER`, `SAMPLE_SEWER`, `QUANTITY`, `FABRIC`, `SIZE_BREAKDOWN`, `PATTERN_START`, `PATTERN_END`, `SAMPLE_START`, `SAMPLE_END`, `MANAGER_APPROVAL_DATE`, `CUTTING_SENT_DATE`.
+- DataType ستون‌ها: همه `text` به‌جز `QUANTITY`=`number`, `SIZE_BREAKDOWN`=`textarea` و ۸ ستون تاریخ=`date` (شروع/پایان الگو، شروع/پایان نمونه، تایید مدیر، ارسال برش؛ فقط ۶ ستون تاریخ). ستون‌ها به ترتیب بالا ایجاد شوند و همگی ACTIVE باشند.
