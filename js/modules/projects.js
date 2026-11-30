@@ -2762,7 +2762,6 @@ ${isEditMode ? `            <div class="filter-group form-group project-form-fie
               <button type="button" role="menuitem" data-project-menu-action="profile-image" data-project-id="${this.escape(id)}"><span aria-hidden="true">▧</span><span>عکس پروفایل</span></button>
               <button type="button" role="menuitem" data-project-menu-action="project-files" data-project-id="${this.escape(id)}"><span aria-hidden="true">▤</span><span>فایل‌ها</span></button>
               <span class="project-list-card-menu-separator" role="separator"></span>
-              <button type="button" role="menuitem" data-project-menu-action="material-specs" data-project-id="${this.escape(id)}"><span aria-hidden="true">◫</span><span>مصرف ملزومات</span></button>
               <span class="project-list-card-menu-separator" role="separator"></span>
               <button type="button" role="menuitem" data-project-menu-action="share" data-project-id="${this.escape(id)}"><span aria-hidden="true">↗</span><span>اشتراک‌گذاری</span></button>
               <button type="button" role="menuitem" data-project-menu-action="print" data-project-id="${this.escape(id)}"><span aria-hidden="true">▣</span><span>ذخیره و چاپ</span></button>
