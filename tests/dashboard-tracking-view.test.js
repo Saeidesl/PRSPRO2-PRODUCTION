@@ -25,10 +25,11 @@ test('dashboard page cache-busts the changed tracking module', () => {
 });
 
 test('dashboard defers optional lookup loading until advanced filters are opened', () => {
-  const init = source.match(/init: function \(\) \{([\\s\\S]*?)\\n    \},/);
-  assert.ok(init, 'dashboard init method must exist');
-  assert.doesNotMatch(init[1], /loadLookups/);
-  assert.match(source, /if \(open && !self\.lookupsLoaded\) self\.loadLookups\(\);/);
+  const initStart = source.indexOf('    init: function () {');
+  const initEnd = source.indexOf('\n    },', initStart);
+  assert.ok(initStart >= 0 && initEnd > initStart, 'dashboard init method must exist');
+  assert.doesNotMatch(source.slice(initStart, initEnd), /loadLookups/);
+  assert.ok(source.includes('if (open && !self.lookupsLoaded) self.loadLookups();'));
 });
 
 test('dashboard uses the server-resolved project status label when present', () => {
