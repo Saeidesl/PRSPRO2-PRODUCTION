@@ -21,7 +21,14 @@ test('dashboard requests the lean tracking projection with an isolated cache key
 });
 
 test('dashboard page cache-busts the changed tracking module', () => {
-  assert.ok(page.includes('dashboard-redesign.js?v=20261210-tracking-projection-1'));
+  assert.ok(page.includes('dashboard-redesign.js?v=20261210-tracking-projection-2'));
+});
+
+test('dashboard defers optional lookup loading until advanced filters are opened', () => {
+  const init = source.match(/init: function \(\) \{([\\s\\S]*?)\\n    \},/);
+  assert.ok(init, 'dashboard init method must exist');
+  assert.doesNotMatch(init[1], /loadLookups/);
+  assert.match(source, /if \(open && !self\.lookupsLoaded\) self\.loadLookups\(\);/);
 });
 
 test('dashboard uses the server-resolved project status label when present', () => {
