@@ -4190,6 +4190,7 @@
           PROJECTS_CACHE_KEY + '_event_picker',
           EVENT_TYPES_CACHE_KEY,
           'dashboard_projects_lookup',
+          'dashboard_projects_tracking_v1',
           'dashboard_shared_lookups_v2',
           PMS.Cache.keys.DASHBOARD
         ]);
