@@ -4213,8 +4213,13 @@
         this.setSubmitProgressStep('refresh', 'active', 'در حال دریافت فهرست به‌روز رویدادها...');
 
         try {
-          await this.reloadEvents();
-          this.setSubmitProgressStep('refresh', 'success', 'فهرست رویدادها با موفقیت به‌روز شد.');
+          await Promise.all([
+            this.reloadEvents(),
+            this.reloadProjectOptions()
+          ]);
+          this.renderFilters();
+          this.applyFilters();
+          this.setSubmitProgressStep('refresh', 'success', 'فهرست رویدادها و مرحله فعلی پروژه‌ها با موفقیت به‌روز شد.');
           this.completeSubmitProgress(procurementFailed
             ? 'رویداد ثبت شد؛ اما محاسبه ملزومات نیازمند بررسی است.'
             : 'رویداد ثبت شد و فهرست نیز به‌روز شد.');
@@ -4237,6 +4242,23 @@
         this.submitting = false;
         this.setSubmitState(false);
       }
+    },
+
+    reloadProjectOptions: async function () {
+      const cacheKey = PROJECTS_CACHE_KEY + '_event_picker';
+      const sessionToken = PMS.Api.getToken() || '';
+      const freshProjects = await PMS.Api.getFresh('/projects', cacheKey, {
+        query: { view: 'event-picker' },
+        trackSync: false
+      });
+
+      // Ignore a response that belongs to a session which changed while refreshing.
+      if (sessionToken !== (PMS.Api.getToken() || '')) return false;
+
+      this.projects = this.normalize(freshProjects);
+      this.projectsLoaded = true;
+      this.projectOptionsToken = sessionToken;
+      return true;
     },
 
     reloadEvents: async function () {

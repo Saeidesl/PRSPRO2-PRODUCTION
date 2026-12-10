@@ -41,3 +41,13 @@ test('SYS_ADMIN can select project event types on any workflow stage including d
   assert.match(source, /!self\.isSystemAdmin && isProjectEvent && isDraftProject/);
   assert.match(source, /!this\.isSystemAdmin && selectedProject/);
 });
+
+
+test('successful event submission refreshes project stage data before rendering the project queues', () => {
+  const source = read('js/modules/events.js');
+  assert.match(source, /await Promise\.all\(\[\s*this\.reloadEvents\(\),\s*this\.reloadProjectOptions\(\)\s*\]\)/);
+  assert.match(source, /reloadProjectOptions: async function \(\)/);
+  assert.match(source, /PMS\.Api\.getFresh\('\/projects', cacheKey, \{\s*query: \{ view: 'event-picker' \}/);
+  assert.match(source, /this\.projects = this\.normalize\(freshProjects\)/);
+  assert.match(source, /this\.projectOptionsToken = sessionToken/);
+});
