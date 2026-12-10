@@ -40,7 +40,6 @@
       this.ensureStyles();
       this.renderShell();
       this.bindEvents();
-      this.loadLookups();
       this.loadProjects();
       this.restoreScroll();
     },
@@ -404,6 +403,7 @@
           var open = filters && filters.hidden;
           if (filters) filters.hidden = !open;
           button.setAttribute('aria-expanded', String(!!open));
+          if (open && !self.lookupsLoaded) self.loadLookups();
           return;
         }
         if (button.id === 'dash-clear-search') {
