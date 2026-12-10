@@ -21,7 +21,7 @@ test('dashboard requests the lean tracking projection with an isolated cache key
 });
 
 test('dashboard page cache-busts the changed tracking module', () => {
-  assert.match(page, /dashboard-redesign\\.js\\?v=20261210-tracking-projection-1/);
+  assert.ok(page.includes('dashboard-redesign.js?v=20261210-tracking-projection-1'));
 });
 
 test('dashboard uses the server-resolved project status label when present', () => {
