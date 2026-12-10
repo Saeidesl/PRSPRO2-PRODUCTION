@@ -9,11 +9,19 @@ const source = fs.readFileSync(
   path.join(__dirname, '..', 'js', 'modules', 'dashboard-redesign.js'),
   'utf8'
 );
+const page = fs.readFileSync(
+  path.join(__dirname, '..', 'pages', 'dashboard.html'),
+  'utf8'
+);
 
 test('dashboard requests the lean tracking projection with an isolated cache key', () => {
   assert.match(source, /getCached\('\/projects', 'dashboard_projects_tracking_v1', \{\s*query: \{ view: 'tracking' \}/);
   assert.match(source, /getFresh\('\/projects', 'dashboard_projects_tracking_v1', \{\s*query: \{ view: 'tracking' \}/);
   assert.doesNotMatch(source, /dashboard_projects_lookup/);
+});
+
+test('dashboard page cache-busts the changed tracking module', () => {
+  assert.match(page, /dashboard-redesign\\.js\\?v=20261210-tracking-projection-1/);
 });
 
 test('dashboard uses the server-resolved project status label when present', () => {
