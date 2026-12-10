@@ -761,6 +761,7 @@
         CACHE_KEY,
         CACHE_KEY + '_event_picker',
         'dashboard_projects_lookup',
+        'dashboard_projects_tracking_v1',
         'dashboard_project_lookups_v2',
         'dashboard_shared_lookups_v2'
       ];
