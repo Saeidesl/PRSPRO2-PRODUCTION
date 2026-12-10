@@ -55,6 +55,7 @@ test('project create, edit and settings mutations invalidate shared project cach
   assert.ok(projects.includes('invalidateProjectDataCaches: function (projectId)'));
   assert.ok(projects.includes("CACHE_KEY + '_event_picker'"));
   assert.ok(projects.includes('this.invalidateProjectDataCaches(projectId)'));
+  assert.ok(projects.includes("'dashboard_projects_tracking_v1'"));
   assert.ok(projects.includes('this.invalidateProjectDataCaches(created.ID || created.Id || created.id)'));
   assert.ok(projects.includes("cache.remove(window.PMS.Cache.keys.ATTACHMENTS || 'attachments')"));
 });
@@ -71,6 +72,7 @@ test('event submission invalidates event, project picker, project detail and das
   assert.match(events, /PROJECT_EVENTS\s*\+\s*['\"]_['\"]\s*\+\s*String\(projectId\)/);
   assert.match(events, /PROJECT_EVENTS\s*\+\s*['\"]_['\"]\s*\+\s*String\(projectId\)\s*\+\s*['\"]_DETAILS['\"]/);
   assert.ok(events.includes('PMS.Cache.keys.DASHBOARD'));
+  assert.ok(events.includes("'dashboard_projects_tracking_v1'"));
 });
 
 test('project attachment upload and delete invalidate shared and per-project attachment caches', () => {
