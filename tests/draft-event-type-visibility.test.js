@@ -33,3 +33,11 @@ test('draft project event types stay visible while disallowed types are disabled
   assert.match(source, /غیرمجاز برای پیش‌نویس/);
   assert.match(source, /selectedType\.AllowOnDraft/);
 });
+
+
+test('SYS_ADMIN can select project event types on any workflow stage including drafts', () => {
+  const source = read('js/modules/events.js');
+  assert.match(source, /if \(self\.isSystemAdmin\) return ''/);
+  assert.match(source, /!self\.isSystemAdmin && isProjectEvent && isDraftProject/);
+  assert.match(source, /!this\.isSystemAdmin && selectedProject/);
+});
