@@ -2350,7 +2350,7 @@
         const selectedType = this.findById(this.eventTypes, typeSelect.value);
         this.setAmendmentMode(!!selectedType && (selectedType.IsFormAmendment === true || String(selectedType.IsFormAmendment).toLowerCase() === 'true'), projectSelect.value);
         const selectedProject = this.findById(this.projects, projectSelect.value);
-        if (selectedProject && String(selectedProject.RecordState || '').toUpperCase() === 'DRAFT' &&
+        if (!this.isSystemAdmin && selectedProject && String(selectedProject.RecordState || '').toUpperCase() === 'DRAFT' &&
             selectedType && String(selectedType.ConnectionType || 'PROJECT').toUpperCase() !== 'INDEPENDENT' &&
             !(selectedType.AllowOnDraft === true || String(selectedType.AllowOnDraft).toLowerCase() === 'true')) {
           typeSelect.value = '';
@@ -2693,6 +2693,7 @@
       function workflowRestriction(type) {
         const isProjectEvent = String(type.ConnectionType || 'PROJECT').toUpperCase() !== 'INDEPENDENT';
         if (!isProjectEvent) return '';
+        if (self.isSystemAdmin) return '';
         if (!projectId) return 'ابتدا پروژه را انتخاب کنید';
         if (self.workflowProgressProjectId !== projectId || self.workflowProgressLoading) {
           return 'در حال بررسی گردش‌کار';
@@ -2739,7 +2740,7 @@
         if (self.entryMode === 'independent' && isProjectEvent) return;
 
         let reason = '';
-        if (isProjectEvent && isDraftProject &&
+        if (!self.isSystemAdmin && isProjectEvent && isDraftProject &&
             !(type.AllowOnDraft === true || String(type.AllowOnDraft).toLowerCase() === 'true')) {
           reason = 'غیرمجاز برای پیش‌نویس';
         } else {
