@@ -86,11 +86,12 @@ test('three independent project statuses are displayed without changing the narr
   assert.match(css, /direction:ltr/);
   assert.match(css, /direction:rtl/);
 });
-test('completed projects keep the existing change-request action and other projects keep event registration', () => {
+test('completed projects show change request to regular users but event registration to SYS_ADMIN', () => {
   const source = read('js/modules/events.js');
-  assert.match(source, /queueKey === 'completed'[\s\S]*?event-queue-change-request-button/);
-  assert.match(source, /event-queue-register-button[\s\S]*?Events\.openForm\(\)/);
-  assert.match(source, /event-queue-history-button[\s\S]*?Events\.applyProjectHistoryFilter\(projectId\)/);
+  assert.match(source, /queueKey === 'completed' && !Events\\.isSystemAdmin[\\s\\S]*?event-queue-change-request-button/);
+  assert.match(source, /Events\\.canCreateEvents \\? '[^']*event-queue-register-button/);
+  assert.match(source, /event-queue-register-button[\\s\\S]*?Events\\.openForm\\(\\)/);
+  assert.match(source, /event-queue-history-button[\\s\\S]*?Events\\.applyProjectHistoryFilter\\(projectId\\)/);
 });
 
 test('newly created project highlighting works without switching a removed queue tab', () => {
