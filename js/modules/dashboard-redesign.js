@@ -590,7 +590,6 @@
             self.populateFilterControls();
             self.applyFilters(false);
             self.restoreExpandedHistories();
-            self.loadWorkflowLookup();
             self.startSearchIndexingIfNeeded();
           },
           onError: function (error, isBackground) {
@@ -603,7 +602,6 @@
         this.populateFilterControls();
         this.applyFilters(false);
         this.restoreExpandedHistories();
-        this.loadWorkflowLookup();
         this.startSearchIndexingIfNeeded();
       } catch (error) {
         this.loadingProjects = false;
@@ -656,12 +654,6 @@
           }
         })();
       });
-    },
-
-    loadWorkflowLookup: async function () {
-      await this.loadLookups();
-      this.populateFilterControls();
-      if (this.projects.length) this.renderProjectList();
     },
 
     normalizeArray: function (data, keys) {
