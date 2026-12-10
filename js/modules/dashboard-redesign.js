@@ -582,7 +582,8 @@
       var loading = document.getElementById('dashboard-loading');
       var self = this;
       try {
-        var result = await window.PMS.Api.getCached('/projects', 'dashboard_projects_lookup', {
+        var result = await window.PMS.Api.getCached('/projects', 'dashboard_projects_tracking_v1', {
+          query: { view: 'tracking' },
           onRefresh: function (data) {
             self.projects = self.normalizeArray(data, ['projects', 'items', 'Projects', 'Items']);
             self.loadingProjects = false;
@@ -619,7 +620,9 @@
         button.textContent = 'در حال بروزرسانی...';
       }
       try {
-        var result = await window.PMS.Api.getFresh('/projects', 'dashboard_projects_lookup');
+        var result = await window.PMS.Api.getFresh('/projects', 'dashboard_projects_tracking_v1', {
+          query: { view: 'tracking' }
+        });
         this.projects = this.normalizeArray(result, ['projects', 'items', 'Projects', 'Items']);
         this.histories = {};
         this.indexingDone = false;
@@ -894,7 +897,8 @@
       return String(project.Status || 'ACTIVE');
     },
 
-    projectStatusLabel: function (status) {
+    projectStatusLabel: function (status, project) {
+      if (project && project.OverallStatusName) return String(project.OverallStatusName);
       var value = String(status || 'ACTIVE');
       var match = this.projectStatuses.find(function (item) {
         return String(item.Code || item.ID || '').toLowerCase() === value.toLowerCase() ||
@@ -1235,7 +1239,7 @@
       var statusClass = status === 'ACTIVE' ? 'dash-status-active' :
         (status === 'ON_HOLD' || status === 'INACTIVE' || status === 'STOPPED' || status === 'PAUSED' ? 'dash-status-hold' :
         (status === 'COMPLETED' ? 'dash-status-completed' : (status === 'CANCELLED' || status === 'VOID' ? 'dash-status-cancelled' : '')));
-      var statusLabel = status === 'INACTIVE' || status === 'STOPPED' || status === 'PAUSED' ? 'متوقف' : this.projectStatusLabel(status);
+      var statusLabel = status === 'INACTIVE' || status === 'STOPPED' || status === 'PAUSED' ? 'متوقف' : this.projectStatusLabel(status, project);
       var history = this.getHistory(id);
       var last = this.projectLastActivity(project);
       var matching = this.matchingEventIds(history);
