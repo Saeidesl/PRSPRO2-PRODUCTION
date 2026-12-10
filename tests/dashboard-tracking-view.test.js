@@ -21,7 +21,7 @@ test('dashboard requests the lean tracking projection with an isolated cache key
 });
 
 test('dashboard page cache-busts the changed tracking module', () => {
-  assert.ok(page.includes('dashboard-redesign.js?v=20261210-tracking-projection-2'));
+  assert.ok(page.includes('dashboard-redesign.js?v=20261210-tracking-projection-3'));
 });
 
 test('dashboard defers optional lookup loading until advanced filters are opened', () => {
@@ -29,6 +29,10 @@ test('dashboard defers optional lookup loading until advanced filters are opened
   const initEnd = source.indexOf('\n    },', initStart);
   assert.ok(initStart >= 0 && initEnd > initStart, 'dashboard init method must exist');
   assert.doesNotMatch(source.slice(initStart, initEnd), /loadLookups/);
+  const projectsStart = source.indexOf('    loadProjects: async function () {');
+  const projectsEnd = source.indexOf('\n    },', projectsStart);
+  assert.ok(projectsStart >= 0 && projectsEnd > projectsStart, 'dashboard loadProjects method must exist');
+  assert.doesNotMatch(source.slice(projectsStart, projectsEnd), /loadWorkflowLookup|loadLookups/);
   assert.ok(source.includes('if (open && !self.lookupsLoaded) self.loadLookups();'));
 });
 
