@@ -1199,7 +1199,7 @@
           (typeMap.get(String(latestEvent.EventTypeID || '')) || {}).Code || 'رویداد ثبت‌شده') : '';
         const eventCreator = latestEvent ? Events.creatorValue(latestEvent) : '';
         const eventDate = latestEvent ? Events.formatDate(latestEvent.CreatedAt || latestEvent.OccurredAt) : '';
-        const primaryAction = queueKey === 'completed'
+        const primaryAction = queueKey === 'completed' && !Events.isSystemAdmin
           ? '<button type="button" class="btn btn-secondary event-queue-change-request-button"><span aria-hidden="true">↻</span><span>درخواست تغییر</span></button>'
           : (Events.canCreateEvents ? '<button type="button" class="btn btn-secondary event-queue-register-button" data-project-id="' + Events.escape(id) + '"><span aria-hidden="true">＋</span><span>ثبت رویداد</span></button>' : '');
         const historyAction = Events.canViewEventHistory
